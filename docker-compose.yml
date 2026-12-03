@@ -1,0 +1,63 @@
+name: library
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-library}
+    # Published for local tools (pgAdmin, psql); 5433 avoids clashing with a locally installed Postgres.
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # TCP (-h) rather than the socket: on first init the image runs a temporary socket-only server.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U library -d library"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Run-once job: migrates the schema and seeds demo data, then exits. Workloads start only if it exits with 0,
+  # otherwise `docker compose up` stops (like a Kubernetes init container / pre-deploy Job).
+  provisioning:
+    build:
+      context: .
+      dockerfile: src/Library.Provisioning/Dockerfile
+    pull_policy: build
+    environment:
+      ConnectionStrings__Library: Host=postgres;Port=5432;Database=library;Username=library;Password=${POSTGRES_PASSWORD:-library}
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # gRPC service layer (HTTP/2 only, internal network only). Refuses to start if the schema is out of date.
+  service:
+    build:
+      context: .
+      dockerfile: src/Library.Service/Dockerfile
+    pull_policy: build
+    environment:
+      ConnectionStrings__Library: Host=postgres;Port=5432;Database=library;Username=library;Password=${POSTGRES_PASSWORD:-library}
+    depends_on:
+      provisioning:
+        condition: service_completed_successfully
+
+  # Public HTTP API gateway.
+  api:
+    build:
+      context: .
+      dockerfile: src/Library.Api/Dockerfile
+    pull_policy: build
+    environment:
+      LibraryService__Address: http://service:8080
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      service:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

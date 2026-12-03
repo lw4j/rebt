@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Moq" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Library.Api\Library.Api.csproj" />
+    <ProjectReference Include="..\..\src\Library.Service\Library.Service.csproj" />
+    <ProjectReference Include="..\..\src\Library.Provisioning\Library.Provisioning.csproj" />
+  </ItemGroup>
+
+</Project>

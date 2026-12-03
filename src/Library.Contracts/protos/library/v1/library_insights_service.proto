@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package library.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Library.Contracts.V1";
+
+// Read-only queries over the library's books, users and lending history.
+service LibraryInsightsService {
+  // TopN books(titles) ranked by how many times they were borrowed, most borrowed first. 
+  rpc GetMostBorrowedBooks(GetMostBorrowedBooksRequest) returns (GetMostBorrowedBooksResponse);
+
+  // Users ranked by the number of loans started within [from, to); ties are ordered by name, then by user id.
+  rpc GetTopBorrowers(GetTopBorrowersRequest) returns (GetTopBorrowersResponse);
+
+  // Reading pace of a user for a book, pages per day,
+  // based on the user's latest returned loan of that book. Loans shorter than a day count as one day.
+  // NOT_FOUND if the user has no returned loan of that book (including unknown user or book).
+  rpc GetReadingPace(GetReadingPaceRequest) returns (GetReadingPaceResponse);
+
+  // Other books borrowed by users who borrowed the given book, ranked by how many times those users borrowed them.
+  // NOT_FOUND if there are none (including unknown book).
+  rpc GetAlsoBorrowedBooks(GetAlsoBorrowedBooksRequest) returns (GetAlsoBorrowedBooksResponse);
+}
+
+message GetMostBorrowedBooksRequest {
+  // Maximum number of books to return. Defaults to 10 when not set, max is 100.
+  int32 top = 1;
+}
+
+message GetMostBorrowedBooksResponse {
+  repeated BookBorrowCount books = 1;
+}
+
+message BookBorrowCount {
+  int32 book_id = 1;
+  string title = 2;
+  int32 borrow_count = 3;
+}
+
+message GetTopBorrowersRequest {
+  // Inclusive lower bound (UTC).
+  google.protobuf.Timestamp from = 1;
+  // Exclusive upper bound (UTC).
+  google.protobuf.Timestamp to = 2;
+  // Maximum number of users to return. Defaults to 10 when not set, max is 100.
+  int32 top = 3;
+}
+
+message GetTopBorrowersResponse {
+  repeated UserBorrowCount borrowers = 1;
+}
+
+message UserBorrowCount {
+  int32 user_id = 1;
+  string name = 2;
+  string email = 3;
+  int32 borrow_count = 4;
+}
+
+message GetReadingPaceRequest {
+  int32 user_id = 1;
+  int32 book_id = 2;
+}
+
+message GetReadingPaceResponse {
+  int32 user_id = 1;
+  int32 book_id = 2;
+  double pages_per_day = 3;
+}
+
+message GetAlsoBorrowedBooksRequest {
+  int32 book_id = 1;
+  // Maximum number of books to return. Defaults to 10 when not set, max is 100.
+  int32 top = 2;
+}
+
+message GetAlsoBorrowedBooksResponse {
+  repeated CoBorrowedBookCount books = 1;
+}
+
+// A book borrowed by users who also borrowed the requested book.
+message CoBorrowedBookCount {
+  int32 book_id = 1;
+  string title = 2;
+  // Number of times those users borrowed this book (not its total borrow count).
+  int32 borrow_count = 3;
+}

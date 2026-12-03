@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/misc/">
+    <Project Path="misc/WarmupExercises/WarmupExercises.csproj" />
+    <Project Path="misc/WarmupExercises.Tests/WarmupExercises.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Library.Api/Library.Api.csproj" />
+    <Project Path="src/Library.Contracts/Library.Contracts.csproj" />
+    <Project Path="src/Library.Data/Library.Data.csproj" />
+    <Project Path="src/Library.Provisioning/Library.Provisioning.csproj" />
+    <Project Path="src/Library.Service/Library.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Library.FunctionalTests/Library.FunctionalTests.csproj" />
+    <Project Path="tests/Library.IntegrationTests/Library.IntegrationTests.csproj" />
+    <Project Path="tests/Library.SystemTests/Library.SystemTests.csproj" />
+    <Project Path="tests/Library.Testing/Library.Testing.csproj" />
+    <Project Path="tests/Library.UnitTests/Library.UnitTests.csproj" />
+  </Folder>
+</Solution>
